@@ -9,7 +9,7 @@ export const category:Category[] = [Category.all,  Category.performances,
 export const workCategory:Category[] = [Category.all, Category.performances, Category.publications,
     // Category.films,
     Category.archive];
-// export const pressCategory:Category[] = [ Category.media, Category.interview, Category.reviews];
+export const pressCategory:Category[] = [Category.media, Category.interview, Category.reviews];
 export const noMediaToolbar = [
     [{ header: [false, 1, 2, 3, 4, 5, 6] }],
     ["bold", "italic", "underline", "strike"], // toggled buttons

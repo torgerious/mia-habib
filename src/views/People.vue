@@ -41,13 +41,6 @@ import FooterBar from "@/components/FooterBar.vue";
 import FooterMain from "@/components/FooterMain.vue";
 import { actionStringPeople, IPeople } from "@/store/people";
 
-interface IPeople{
-  image:string,
-  name:string,
-  profession:string,
-  description:string,
-}
-
 @Component({
   components: {FooterMain, FooterBar, Loader, HeaderBar},
 })
@@ -55,9 +48,9 @@ interface IPeople{
 export default class People extends Vue {
   activeIndex:number | null = null;
   activePeople:IPeople | null = null;
-  people: Array<IPeople> | null = null;
+  people: IPeople[] = [];
   
-  @Action(actionStringPeople.GET_PEOPLE) getPeople: (() => Promise<any[]>) | undefined;
+  @Action(actionStringPeople.GET_PEOPLE) getPeople: (() => Promise<IPeople[]>) | undefined;
 
   hideMenu(): void {
     this.activeIndex = null;
@@ -71,10 +64,11 @@ export default class People extends Vue {
 
   created(): void {
     // fetch people list
+    if (!this.getPeople) return;
     this.getPeople().then(people => {
         this.people = people
       }).catch(err => {
-        alert('Error fetching people', err )
+        alert(`Error fetching people: ${String(err)}`)
       })
   }
 }

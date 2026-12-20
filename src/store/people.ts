@@ -69,7 +69,7 @@ export const actions: ActionTree<PeopleState, any> = {
         });
     },
 
-    postPeople({ dispatch }, newPeople: IPeople): Promise<void> {
+    postPeople({ dispatch }, newPeople: Omit<IPeople, 'id'>): Promise<void> {
         return new Promise((resolve, reject) => {
             DB.collection("people").doc().set(newPeople).then(() => {
                 dispatch(actionStringPeople.GET_PEOPLE);

@@ -1,15 +1,25 @@
 import {ActionTree} from "vuex";
 import {DB} from "@/main";
+import firebase from "firebase/app";
+import "firebase/firestore";
 
 
-export interface IimageGallery{
-    imageGallery:Array<string>
-    title:string,
-    created:string | Date,
-    id?:string
+export interface IimageGalleryInput {
+    imageGallery: string[];
+    title: string;
 }
+
+export type IimageGalleryRecord = {
+    id: string;
+    title: string;
+    created?: firebase.firestore.Timestamp | Date | string;
+} & (
+    | { images: string[]; imageGallery?: string[] }
+    | { images?: string[]; imageGallery: string[] }
+);
+
 interface ImageGalleryState{
-    imageGallery: IimageGallery | null
+    imageGallery: IimageGalleryRecord | null
 }
 
 
@@ -25,7 +35,7 @@ export const enum actionStringImageGallery{
 
 export const actions: ActionTree<ImageGalleryState, any> = {
 
-    postGallerySlider({commit, dispatch}, newImageGallery: IimageGallery): Promise<void> {
+    postGallerySlider({commit, dispatch}, newImageGallery: IimageGalleryInput): Promise<void> {
 
         const currentDate = new Date();
         const newObj = {images: newImageGallery.imageGallery, title: newImageGallery.title, created:currentDate}
@@ -44,18 +54,18 @@ export const actions: ActionTree<ImageGalleryState, any> = {
             })
         })
     },
-    getGallerySlider({ commit }): Promise<Partial<IimageGallery>[]> {
+    getGallerySlider({ commit }): Promise<IimageGalleryRecord[]> {
         return new Promise((resolve, reject) => {
-            let imageGallery: Partial<IimageGallery>[] = [];
+            const imageGallery: IimageGalleryRecord[] = [];
 
             DB.collection("imageGallery")
                 .get()
                 .then((snapshot) => {
                     snapshot.forEach((doc) => {
-                        let gallery: Partial<IimageGallery> = {
+                        const gallery = {
                             id: doc.id, // Add the document ID to the gallery object
                             ...doc.data(),
-                        };
+                        } as IimageGalleryRecord;
                         imageGallery.push(gallery);
                     });
 
@@ -66,7 +76,7 @@ export const actions: ActionTree<ImageGalleryState, any> = {
                 });
         });
     },
-    getGalleryById({ commit }, galleryId): Promise<Partial<IimageGallery>> {
+    getGalleryById({ commit }, galleryId): Promise<IimageGalleryRecord> {
         console.log("GL ID", galleryId)
         return new Promise((resolve, reject) => {
             DB.collection("imageGallery")
@@ -74,10 +84,10 @@ export const actions: ActionTree<ImageGalleryState, any> = {
                 .get()
                 .then((doc) => {
                     if (doc.exists) {
-                        const gallery: Partial<IimageGallery> = {
+                        const gallery = {
                             id: doc.id,
                             ...doc.data(),
-                        };
+                        } as IimageGalleryRecord;
                         resolve(gallery);
                     } else {
                         reject(new Error("Gallery not found"));

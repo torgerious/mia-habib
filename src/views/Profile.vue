@@ -372,7 +372,7 @@ import {Action, Getter} from "vuex-class";
 import Loader from "@/components/loader.vue";
 import {actionStringCalendarEvent, getterStringCalendarEvent, ICalendarEvent} from "@/store/calendarEvent";
 import MultipleFileUploader from "@/components/MultipleFileUploader.vue";
-import {actionStringImageGallery, IimageGallery} from "@/store/imageGallery";
+import {actionStringImageGallery, IimageGalleryInput, IimageGalleryRecord} from "@/store/imageGallery";
 import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people';
 
 
@@ -395,13 +395,13 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
         @Action(actionStringWork.DELETE_WORK_BY_ID) deleteWorkById:((workId:string) => Promise<any>) | undefined;
         @Action(actionStringWork.DELETE_GALLERY_BY_ID) deleteGalleryById:((id:string) => Promise<any>) | undefined;
         @Getter(getterStringPeople.PEOPLE) people!: IPeople[];
-        @Action(actionStringPeople.GET_PEOPLE) getPeople: () => Promise<void>;
-        @Action(actionStringPeople.POST_PEOPLE) postPeople: (newPeople: IPeople) => Promise<void>;
-        @Action(actionStringPeople.DELETE_PEOPLE) deletePeople: (peopleId: string) => Promise<void>;
-        @Action(actionStringPeople.UPDATE_PEOPLE) updatePeople: (updatedPeople: IPeople) => Promise<void>;
+        @Action(actionStringPeople.GET_PEOPLE) getPeople!: () => Promise<IPeople[]>;
+        @Action(actionStringPeople.POST_PEOPLE) postPeople!: (newPeople: Omit<IPeople, 'id'>) => Promise<void>;
+        @Action(actionStringPeople.DELETE_PEOPLE) deletePeople!: (peopleId: string) => Promise<void>;
+        @Action(actionStringPeople.UPDATE_PEOPLE) updatePeople!: (updatedPeople: IPeople) => Promise<void>;
 
-        @Action(actionStringImageGallery.POST_GALLERY_SLIDER) postGallerySlider: ((imageGallery: IimageGallery) => Promise<void>) | undefined;
-        @Action(actionStringImageGallery.GET_GALLERY_SLIDER) getGallerySlider: (() => Promise<IimageGallery[]>) | undefined;
+        @Action(actionStringImageGallery.POST_GALLERY_SLIDER) postGallerySlider: ((imageGallery: IimageGalleryInput) => Promise<void>) | undefined;
+        @Action(actionStringImageGallery.GET_GALLERY_SLIDER) getGallerySlider: (() => Promise<IimageGalleryRecord[]>) | undefined;
 
 
 
@@ -443,7 +443,7 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
         loadingProgress:number | null = null;
         markedForPreview:boolean = false;
         isEditingThumbnail:boolean = false
-        gallerySlideList:IimageGallery[] = [];
+        gallerySlideList:IimageGalleryRecord[] = [];
         selectedRelatedArticles:any = [];
         priority:number = 0;
 
@@ -542,8 +542,9 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
               // this.previewIngressImageUrl = this.currentEditingArticle.imageIngressUrl;
               //   this.imageIngressUrl
               this.selectedGallery = editingArticle.imageGallerySlider as string
-              if(editingArticle?.relatedArticles.length > 0){
-                  this.selectedRelatedArticles = await this.fetchWorkForIds(editingArticle?.relatedArticles)
+              const relatedArticleIds = editingArticle.relatedArticles ?? [];
+              if(relatedArticleIds.length > 0){
+                  this.selectedRelatedArticles = await this.fetchWorkForIds(relatedArticleIds)
               }
 
               console.log("Article to edit", editingArticle);
@@ -567,8 +568,9 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
         }
 
 
-    async onPersonImageUpload(event) {
-      const file = event.target.files[0];
+    async onPersonImageUpload(event: Event): Promise<void> {
+      if (!(event.target instanceof HTMLInputElement)) return;
+      const file = event.target.files?.[0];
       if (file) {
         try {
           let storageRef = STORAGE.ref();
@@ -842,7 +844,7 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
       if (deletePerson) {
         await this.deletePeople(person.id);
         this.isEditingPerson = false;
-        if (person.image !== ''){
+        if (person.image){
           const imageRef = STORAGE.refFromURL(person.image);
           await imageRef.delete();
         }
@@ -861,20 +863,23 @@ import { actionStringPeople, getterStringPeople, IPeople } from '@/store/people'
       this.previewImageUrl = this.currentEditingPerson.image || 'default.png'
     }
 
-    async editPerson():promise <void> {
-      this.currentEditingPerson.image = this.previewImageUrl || 'default.png'      
+    async editPerson(): Promise<void> {
+      const person = this.currentEditingPerson;
+      if (!person) return;
 
-      if (this.currentEditingPerson.name === '') {
+      person.image = this.previewImageUrl || 'default.png'
+
+      if (person.name === '') {
         alert('Missing name field')
       }
       else {
-        await this.updatePeople(this.currentEditingPerson)
+        await this.updatePeople(person)
         this.isEditingPerson = false
         this.previewImageUrl = ''
       }
     }
 
-    async addPerson() {
+    async addPerson(): Promise<void> {
       let person = {
           name: this.title,
           profession: this.subTitle,

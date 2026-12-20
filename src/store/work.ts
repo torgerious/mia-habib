@@ -30,9 +30,9 @@ export enum Category {
     // projects = "projects",
     publications = "publications",
     films = "films",
-    // interview = "interview",
-    // media = "media",
-    // reviews = "reviews",
+    interview = "interview",
+    media = "media",
+    reviews = "reviews",
     archive = "archive",
     blank = "",
 }

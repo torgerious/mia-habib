@@ -40,7 +40,7 @@
     import HeaderBar from "@/components/HeaderBar.vue";
     import Loader from "@/components/loader.vue";
     import GallerySlider from "@/components/GallerySlider.vue";
-    import {actionStringImageGallery, IimageGallery} from "@/store/imageGallery";
+    import {actionStringImageGallery, IimageGalleryRecord} from "@/store/imageGallery";
 
     @Component({
         components: {GallerySlider, Loader, HeaderBar},
@@ -48,7 +48,7 @@
 
     export default class Article extends Vue {
         @Action(actionStringWork.GET_WORK_BY_ID) getWorkById: ((workId: string) => Promise<IWork>) | undefined;
-        @Action(actionStringImageGallery.GET_GALLERY_BY_ID) getGalleryById: ((galleryId: string) => Promise<IimageGallery>) | undefined;
+        @Action(actionStringImageGallery.GET_GALLERY_BY_ID) getGalleryById: ((galleryId: string) => Promise<IimageGalleryRecord>) | undefined;
 
 
 
@@ -104,15 +104,16 @@
 
             console.log("article..", this.article)
 
-            if(this.article?.relatedArticles.length > 0){
-                this.relatedArticles = await this.fetchDataForIds(this.article?.relatedArticles)
+            const relatedArticleIds = this.article?.relatedArticles ?? [];
+            if(relatedArticleIds.length > 0){
+                this.relatedArticles = await this.fetchDataForIds(relatedArticleIds)
             }
 
             if(this.getGalleryById){
                 console.log("ARTICLE?", this.article)
                 let imageGallery = await this.getGalleryById(this.article?.imageGallerySlider as string)
                 console.log(imageGallery)
-                    this.images = imageGallery.images as Array<string>;
+                    this.images = imageGallery.images ?? imageGallery.imageGallery ?? [];
                 console.log("images", this.images)
             } else {
                 this.images = null;
@@ -197,7 +198,7 @@
 }
 
 
-/deep/ .ql-video{
+::v-deep .ql-video{
   width:100% !important;
   min-height: 460px !important;
     @media screen and (max-width: 800px) {
@@ -205,10 +206,10 @@
     }
 }
 
-/deep/ .ql-align-right{
+::v-deep .ql-align-right{
     text-align: right !important;
 }
-/deep/ .ql-align-center{
+::v-deep .ql-align-center{
     text-align: center !important;
 }
 
@@ -227,7 +228,7 @@ a{
     article{
         text-align: left;
         width:100%;
-        /deep/ img{
+        ::v-deep img{
             max-width: 100%;
         }
     }

@@ -4,10 +4,10 @@ import firebase from 'firebase/app'
 import 'firebase/storage'
 import { firestorePlugin } from 'vuefire'
 import {Action} from "vuex-class";
-import {actionStringImageGallery, IimageGallery} from "@/store/imageGallery";
+import {actionStringImageGallery, IimageGalleryInput} from "@/store/imageGallery";
 @Component({})
 export default class MultipleFileUploader extends Vue {
-    @Action(actionStringImageGallery.POST_GALLERY_SLIDER) postGallerySlider: ((imageGallery: IimageGallery) => Promise<void>) | undefined;
+    @Action(actionStringImageGallery.POST_GALLERY_SLIDER) postGallerySlider: ((imageGallery: IimageGalleryInput) => Promise<void>) | undefined;
     @Prop() value: string | undefined;
 
     images:Array<any> = [];
@@ -15,7 +15,7 @@ export default class MultipleFileUploader extends Vue {
     isDragging = false;
     message:string = 'Drag and drop images here or use button to the left.';
     dropMessage:string = 'Drop images here to upload.';
-    uploadedUrls:IimageGallery | any = [];
+    uploadedUrls: string[] = [];
     isLoading:boolean = false;
 
 
@@ -71,8 +71,8 @@ export default class MultipleFileUploader extends Vue {
             await this.uploadImages();
 
 
-            let payload: IimageGallery = {
-                imageGallery:this.uploadedUrls, title:this.value as string, created:"",
+            let payload: IimageGalleryInput = {
+                imageGallery:this.uploadedUrls, title:this.value as string,
             }
 
 

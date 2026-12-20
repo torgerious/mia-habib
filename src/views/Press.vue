@@ -42,7 +42,7 @@ import {getterStringMenuModal, mutationStringMenuModal} from "@/store/menuModal"
 import CloseIcon from "@/components/CloseIcon.vue";
 import HeaderBar from "@/components/HeaderBar.vue";
 import {actionStringWork, Category, IWork} from "@/store/work";
-import {category, pressCategory, workCategory} from "@/Types/Types";
+import {pressCategory} from "@/Types/Types";
 import Loader from "@/components/loader.vue";
 
 @Component({

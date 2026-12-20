@@ -10,7 +10,6 @@ import Calendar from "@/views/Calendar.vue";
 import Contact from "@/views/Contact.vue";
 import People from "@/views/People.vue";
 import Presenters from "@/views/Presenters.vue";
-import Construction from "@/views/Construction.vue";
 
 Vue.use(VueRouter);
 
