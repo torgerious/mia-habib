@@ -20,19 +20,19 @@
         </div>
       <div class="contact">
         <p>
-            <p>Mia Haugland Habib | Artistic Director & choreographer<br>
+            <p>Mia Haugland Habib | Artistic choreographer, performer and director<br>
                 <div class="line"></div>
 
-            mia@miahabibproductions.com<br>
+            miahabib@gmail.com<br>
           +47 90 16 88 82
         </p>
 
         <br>
         <p>
-          Frida Skinner | Managing Director and producer <br>
+          Nicolai Lopez <br>
             <div class="line"></div>
-          frida@miahabibproductions.com<br>
-          +47 48 28 97 88
+          oldtownstreet@gmail.com <br>
+          +47 45 04 12 29
         </p>
       </div>
 <!--      <div class="copyright">-->
